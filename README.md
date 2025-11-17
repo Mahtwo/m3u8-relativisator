@@ -1,5 +1,5 @@
-#	<img src="Resources/Logo/logo.svg" alt="Logo" width="100px"/> m3u8/R
-Change all the paths in a m3u or m3u8 file to relative ones
+#	<img src="Resources/Logo/logo.svg" alt="" width="100px"/> m3u8/R
+Change all the paths in a m3u or m3u8 file to relative paths
 
 ##	Features
 -	Detect and replace only the lines of text that are paths
@@ -12,9 +12,10 @@ Change all the paths in a m3u or m3u8 file to relative ones
 
 ##	How does it work
 1.	**Select a m3u or m3u8 file**
-2.	**Choose the folders to remove using the slider and/or input a custom path**
-	<img src="Resources/Readme/demo.png" alt="&quot;MyMusic\&quot; entered as custom path" width="618px"/>
-3.	**Validate to get the modified file**
+2.	**Choose the prefix folders depth to remove using the slider**
+3.	**(Optional) Input a custom path to replace with**
+	<img src="Resources/Readme/demo.png" alt="Screenshot showing C:\Music\ being replaced with MyMusic\" width="618px"/>
+4.	**Validate to get the modified file**
 
 ##	Additional information
 -	As explained in the current latest release, the Android version of m3u8/R sends back the modified file with Android's sharing file UI
