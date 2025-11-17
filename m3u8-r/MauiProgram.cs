@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace m3u8_relativisator
+namespace M3u8R
 {
     public static class MauiProgram
     {

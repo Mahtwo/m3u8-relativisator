@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace m3u8_relativisator
+namespace M3u8R
 {
     [Application]
     public class MainApplication : MauiApplication

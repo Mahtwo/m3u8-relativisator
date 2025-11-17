@@ -3,7 +3,7 @@
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
 
-namespace m3u8_relativisator.WinUI
+namespace M3u8R.WinUI
 {
     /// <summary>
     /// Provides application-specific behavior to supplement the default Application class.

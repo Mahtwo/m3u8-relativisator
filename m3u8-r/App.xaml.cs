@@ -1,4 +1,4 @@
-﻿namespace m3u8_relativisator
+﻿namespace M3u8R
 {
     public partial class App : Application
     {

@@ -1,4 +1,4 @@
-#	<img src="Resources/Logo/logo.svg" alt="Logo" width="100px"/> m3u8 relativisator
+#	<img src="Resources/Logo/logo.svg" alt="Logo" width="100px"/> m3u8/R
 Change all the paths in a m3u or m3u8 file to relative ones
 
 ##	Features
@@ -17,7 +17,7 @@ Change all the paths in a m3u or m3u8 file to relative ones
 3.	**Validate to get the modified file**
 
 ##	Additional information
--	As explained in the current latest release, the Android version of m3u8 relativisator sends back the modified file with Android's sharing file UI
+-	As explained in the current latest release, the Android version of m3u8/R sends back the modified file with Android's sharing file UI
 <img src="Resources/Readme/android_sharing-UI.png" alt="Screenshot of the Android version showing the sharing file UI" width="360px"/>
 
 ##	Missing features
