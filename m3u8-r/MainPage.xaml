@@ -23,7 +23,8 @@
                     x:Name="label_pathArrow"
                     Grid.Column="1"
                     VerticalOptions="Center"
-                    Text="→"/>
+                    Text="→"
+                    IsVisible="False"/>
                 <Entry
                     x:Name="entry_customPath"
                     Grid.Column="2"
@@ -34,7 +35,8 @@
                     x:Name="label_customPathSuffix"
                     Grid.Column="3"
                     VerticalOptions="Center"
-                    Text="&lt;...>"/>
+                    Text="&lt;...>"
+                    IsVisible="False"/>
             </Grid>
             <Slider
                 x:Name="slider_path"
@@ -62,7 +64,8 @@
                     CornerRadius="5"
                     Clicked="Validate"
                     HorizontalOptions="Center"
-                    VerticalOptions="Center"/>
+                    VerticalOptions="Center"
+                    IsVisible="False"/>
                 <Button
                     x:Name="button_quit"
                     Text="Quit"

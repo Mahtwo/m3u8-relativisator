@@ -28,33 +28,6 @@ namespace M3u8R
         public MainPage()
         {
             InitializeComponent();
-
-            // TODO : Set fontsize directly in MainPage.xaml if needed. MAUI is DPI-aware
-            //double fontSize = (DeviceInfo.Platform == DevicePlatform.Android) ? 15 : Device.GetNamedSize(NamedSize.Medium, typeof(Button));
-            //button_selectFile.FontSize = fontSize;
-            //button_validate.FontSize = fontSize;
-            //button_quit.FontSize = fontSize;
-            WhenLoadingFinished();
-        }
-
-        /// <summary>
-        /// Method waiting for the page to finish loading before executing some code
-        /// </summary>
-        private async void WhenLoadingFinished()
-        {
-            while (button_validate.Width == -1)
-            {
-                await Task.Delay(10);
-            }
-
-            //For some reason, setting IsVisible back to true for a button doesn't work if it's set to false before the window loaded
-            button_validate.IsVisible = false;
-
-            //Use the width of label_customPathSuffix for showing "..." on a single line to initialize the widths of label_sliderPath (30%) and entry_customPath (remaining width), with both relative to 98% of the stackLayout_path.Width
-            label_sliderPath.WidthRequest = ((stackLayout_path.Width * 0.98) - label_pathArrow.Width - label_customPathSuffix.Width) * 0.3;
-            entry_customPath.WidthRequest = (stackLayout_path.Width * 0.98) - label_pathArrow.Width - label_customPathSuffix.Width - label_sliderPath.WidthRequest;
-            label_customPathSuffix.IsVisible = false;
-            label_pathArrow.IsVisible = false;
         }
 
         /// <summary>
