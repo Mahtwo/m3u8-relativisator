@@ -9,27 +9,33 @@
             Margin="20"
             Spacing="25"
             VerticalOptions="End">
-            <StackLayout
-                x:Name="stackLayout_path"
-                Orientation="Horizontal">
+            <Grid
+                x:Name="grid_path"
+                ColumnDefinitions="Auto,Auto,*,Auto"
+                ColumnSpacing="5"
+                VerticalOptions="Center">
                 <Label
                     x:Name="label_sliderPath"
+                    Grid.Column="0"
                     VerticalOptions="Center"
                     HorizontalTextAlignment="End"/>
                 <Label
                     x:Name="label_pathArrow"
+                    Grid.Column="1"
                     VerticalOptions="Center"
                     Text="→"/>
                 <Entry
                     x:Name="entry_customPath"
+                    Grid.Column="2"
                     IsVisible="false"
                     VerticalOptions="Center"
                     Focused="Entry_customPath_Focused"/>
                 <Label
                     x:Name="label_customPathSuffix"
+                    Grid.Column="3"
                     VerticalOptions="Center"
                     Text="&lt;...>"/>
-            </StackLayout>
+            </Grid>
             <Slider
                 x:Name="slider_path"
                 ThumbColor="#F000B4"
