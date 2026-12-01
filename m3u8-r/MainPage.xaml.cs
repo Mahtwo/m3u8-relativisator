@@ -84,6 +84,12 @@ namespace M3u8R
                             // The while not end of stream ensures we won't read null
                             string currentLine = fileStreamR.ReadLine()!.Trim();
 
+                            // # is either a comment or a tag #EXT, and neither are file paths
+                            if (currentLine.StartsWith('#'))
+                            {
+                                goto SkipWhileToNextIteration;
+                            }
+
                             //The last part of a path correspond to the file, so isn't needed
                             int indexLastSlash = -1;
                             //Check if the current line is a path
