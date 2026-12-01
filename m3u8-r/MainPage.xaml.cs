@@ -256,7 +256,7 @@ namespace M3u8R
                     originalPath += path;
                 }
 
-                paths = pathsList.Skip(1).ToArray();  //Skip the first element as it would allow replacing the original path to itself
+                paths = pathsList.ToArray();
 
                 int maximum = paths.Length - 1;
                 if (maximum > 0)
@@ -265,7 +265,7 @@ namespace M3u8R
                     slider_path.Value = 0;
                     slider_path.IsEnabled = true;
 
-                    label_sliderPath.Text = pathPrefix + originalPath + "...";
+                    label_sliderPath.Text = pathPrefix + originalPath + "<...>";
                     label_pathArrow.IsVisible = true;
                     entry_customPath.Text = GetChoosenPath();
                     entry_customPath.IsVisible = true;

@@ -28,7 +28,7 @@
                 <Label
                     x:Name="label_customPathSuffix"
                     VerticalOptions="Center"
-                    Text="..."/>
+                    Text="&lt;...>"/>
             </StackLayout>
             <Slider
                 x:Name="slider_path"
