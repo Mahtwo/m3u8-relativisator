@@ -20,7 +20,10 @@
 		<ApplicationId>com.mahtwo.m3u8r</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+		<!-- There is no API, therefore it doesn't make sense to have major minor patch -->
+		<ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+		<!-- Fix bug where having any version higher than 1.0.0 completely breaks .NET -->
+		<PackageVersion>$(ApplicationDisplayVersion)</PackageVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
