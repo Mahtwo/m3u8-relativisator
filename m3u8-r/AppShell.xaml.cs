@@ -1,4 +1,4 @@
-﻿namespace M3u8R
+namespace M3u8R
 {
     public partial class AppShell : Shell
     {
