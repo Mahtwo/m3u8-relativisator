@@ -37,12 +37,13 @@
 	<ItemGroup>
 		<!-- App Icon -->
 		<!-- On Android the safe area for the foreground is smaller -->
+		<!-- editorconfig-checker-disable-next-line line too long -->
 		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.68" />
 		<MauiIcon Include="Resources\AppIcon\appicon_circle.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
-		
+
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 
