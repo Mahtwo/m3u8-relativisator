@@ -1,0 +1,133 @@
+name: Release
+run-name: Release ${{ github.ref_name }}
+
+on:
+  # Runs on every version tag push
+  push:
+    tags:
+      # Optional v prefix, 1 or more digits, a dot, 1 or more digits, optional any more characters besides slash
+      - 'v?[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+
+# Allow only one concurrent workflow per commit,
+# since it wouldn't make sense for a single commit to be multiple versions
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_NOTES_PATH: .github/RELEASE_TEMPLATE.md
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    timeout-minutes: 30
+    environment: deploy
+    # Windows has nuget packages pre-installed and AOT doesn't support cross-OS (besides Android) compilation
+    runs-on: windows-latest
+    # Sets permissions of github.token
+    permissions:
+      contents: write # Create release
+    defaults:
+      run:
+        # Default shell command does not have -NonInteractive
+        shell: pwsh -NonInteractive -NoProfile -Command ". '{0}'"
+    steps:
+    - name: Checkout m3u8-r
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with :
+        # Setting up sparse-checkout automatically adds filter: blob:none
+        # Some SVG are symbolic links to Resources/Logo
+        sparse-checkout: |
+          m3u8-r
+          Resources/Logo
+          .github
+        persist-credentials: false
+
+    - name: Import keystore
+      # MSBuild (dotnet publish) properties paths are relative to the project/solution file
+      working-directory: m3u8-r
+      env:
+        KEYSTORE_FILE_BASE64 : ${{ secrets.KEYSTORE_FILE_BASE64 }}
+      # Note: The .NET working directory doesn't change when the PowerShell working directory change
+      run: |
+        [IO.File]::WriteAllBytes('m3u8-r.keystore',[Convert]::FromBase64String($env:KEYSTORE_FILE_BASE64))
+
+    - name: Build m3u8-r
+      env:
+        KEYSTORE_KEY_ALIAS : ${{ secrets.KEYSTORE_KEY_ALIAS }}
+        KEYSTORE_KEY_PASSWORD : ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        KEYSTORE_FILE_PASSWORD : ${{ secrets.KEYSTORE_FILE_PASSWORD }}
+      # Steps don't support matrix and the overhead of transfering builds between jobs would not make them much faster
+      run: |
+        # These variables are only used to reduce lines length
+        $propertiesNoDebug  = '-p:DebuggerSupport=false', '-p:DebugType=none'
+        $propertiesKeyStore = '-p:AndroidKeyStore=true', '-p:AndroidSigningKeyStore=m3u8-r.keystore',
+                              "-p:AndroidSigningKeyAlias=$env:KEYSTORE_KEY_ALIAS", "-p:AndroidSigningKeyPass=`"$env:KEYSTORE_KEY_PASSWORD`"",
+                              "-p:AndroidSigningStorePass=`"$env:KEYSTORE_FILE_PASSWORD`""
+        $propertiesRIDs     = '-p:RuntimeIdentifiers="android-arm;android-arm64;android-x64"'
+        foreach ($arch in 'win-x86','win-x64','win-arm64') {
+          dotnet publish 'm3u8-r/m3u8-r.csproj' --runtime $arch $propertiesNoDebug --output "publish/$arch" --framework net11.0-windows10.0.19041.0
+        }
+        # While they are no recent x64 Android phones, ChromeOS devices also exist and they can install APKs
+        foreach ($arch in 'android-arm','android-arm64','android-x64') {
+          dotnet publish 'm3u8-r/m3u8-r.csproj' --runtime $arch $propertiesNoDebug $propertiesKeyStore --output "publish/$arch" --framework net11.0-android
+        }
+        # Also build an universal APK containing all supported architectures
+        dotnet publish 'm3u8-r/m3u8-r.csproj' $propertiesNoDebug $propertiesKeyStore $propertiesRIDs --output "publish/android-universal" --framework net11.0-android
+
+    - name: Optimize PNGs of builds
+      # Both --strip safe and --alpha impact the compression although very marginally
+      run: |
+        cargo install oxipng
+        oxipng --opt max --strip safe --alpha --recursive publish
+
+    - name: Strip unused DLLs
+      working-directory: publish
+      # This is very hacky, but the program still works correctly (on Windows Sandbox) and it saves 50 MB!
+      # TODO : Remove DLLs but better/safer, there is likely way more unneeded DLLs
+      run: |
+        foreach ($arch in 'win-x64','win-arm64') {
+          Get-ChildItem -Recurse -LiteralPath $arch |
+            # Use the relative path to be safe against the working directory path containing architectures too
+            Where-Object {-not (Test-Path -LiteralPath (Resolve-Path -Relative -LiteralPath $_).Replace($arch,'win-x86'))} |
+            Remove-Item
+        }
+
+    - name: Convert builds to release assets
+      working-directory: publish
+      run: |
+        foreach ($arch in 'x86','x64','arm64') {
+          Move-Item -LiteralPath "win-$arch" -Destination m3u8-r
+          # -sdel deletes the files after archiving, because all folders are renamed m3u8-r
+          # -mx is max compression level
+          # -y assume Yes on all queries, to avoid stalling (although there shouldn't be any query)
+          7z.exe a "m3u8-r_${env:GITHUB_REF_NAME}_$arch.7z" m3u8-r -sdel -mx -y
+        }
+        foreach ($arch in 'arm','arm64','x64','universal') {
+          Move-Item -Path "android-$arch\*signed*.apk" -Destination "m3u8-r_${env:GITHUB_REF_NAME}_$arch.apk"
+        }
+
+    - name: Generate release notes
+      env:
+        GH_TOKEN: ${{ github.token }}
+      # Only use commits that changed m3u8-r since latest release (:/ means from repo's root)
+      # If no new changes to m3u8-r, append "None"
+      run: |
+        # There is no "number of occurences" in the pattern of --match, i.e. 1foo.2bar would be valid
+        # Therefore this is the best pattern that can be done with future-proofing for 2 or more digits
+        $version_previous = git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' --match '[0-9]*.[0-9]*' --exclude $env:GITHUB_REF_NAME
+        if (-not $version_previous) {exit 1}
+        $version_previous_url = gh release view $version_previous --json url --jq '.url'
+        $changes = git log "refs/tags/$version_previous..$env:GITHUB_REF" --oneline --no-decorate -- ':/m3u8-r'
+        "# Changes since [$version_previous]($version_previous_url)" >> $env:RELEASE_NOTES_PATH
+        # $changes is null if the git log returns nothing. Note that this wouldn't work if $changes is an empty string
+        $changes ?? 'None' >> $env:RELEASE_NOTES_PATH
+        Get-Content $env:RELEASE_NOTES_PATH >> $env:GITHUB_STEP_SUMMARY
+
+    - name: Create and publish GitHub release ${{ github.ref_name }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create $env:GITHUB_REF_NAME --latest --title "$env:GITHUB_REF_NAME" --draft=false --notes-file $env:RELEASE_NOTES_PATH './publish/*.apk' './publish/*.7z'
