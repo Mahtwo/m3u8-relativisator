@@ -37,6 +37,9 @@
 		<IsAotCompatible>true</IsAotCompatible>
 		<!-- Enables AOT itself and trimming -->
 		<PublishAot>true</PublishAot>
+
+		<!-- AAB are only useful if uploading to Google Play Store which we don't -->
+		<AndroidPackageFormats>apk</AndroidPackageFormats>
 	</PropertyGroup>
 
 	<ItemGroup>
