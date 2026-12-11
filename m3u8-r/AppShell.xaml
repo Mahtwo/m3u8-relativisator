@@ -1,0 +1,10 @@
+<Shell
+	x:Class="M3u8R.AppShell"
+	xmlns:local="clr-namespace:M3u8R"
+	Title="m3u8/R">
+
+	<ShellContent
+		ContentTemplate="{DataTemplate local:MainPage}"
+		Route="MainPage" />
+
+</Shell>
