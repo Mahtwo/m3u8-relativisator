@@ -44,6 +44,8 @@ jobs:
           m3u8-r
           Resources/Logo
           .github
+        fetch-tags: true
+        fetch-depth: 0
         persist-credentials: false
 
     - name: Import keystore
@@ -118,11 +120,11 @@ jobs:
       run: |
         # There is no "number of occurences" in the pattern of --match, i.e. 1foo.2bar would be valid
         # Therefore this is the best pattern that can be done with future-proofing for 2 or more digits
-        $version_previous = git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' --match '[0-9]*.[0-9]*' --exclude $env:GITHUB_REF_NAME
-        if (-not $version_previous) {exit 1}
-        $version_previous_url = gh release view $version_previous --json url --jq '.url'
-        $changes = git log "refs/tags/$version_previous..$env:GITHUB_REF" --oneline --no-decorate -- ':/m3u8-r'
-        "# Changes since [$version_previous]($version_previous_url)" >> $env:RELEASE_NOTES_PATH
+        $versionPrevious = git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' --match '[0-9]*.[0-9]*' --exclude $env:GITHUB_REF_NAME
+        if (-not $versionPrevious) {exit 1}
+        $versionPreviousUrl = gh release view $versionPrevious --json url --jq '.url'
+        $changes = git log "refs/tags/$versionPrevious..$env:GITHUB_REF" --oneline --no-decorate -- ':/m3u8-r'
+        "# Changes since [$versionPrevious]($versionPreviousUrl)" >> $env:RELEASE_NOTES_PATH
         # $changes is null if the git log returns nothing. Note that this wouldn't work if $changes is an empty string
         $changes ?? 'None' >> $env:RELEASE_NOTES_PATH
         Get-Content $env:RELEASE_NOTES_PATH >> $env:GITHUB_STEP_SUMMARY
